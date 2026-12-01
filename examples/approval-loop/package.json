@@ -1,0 +1,17 @@
+{
+  "name": "verdo-approval-loop-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent requests exception approval via Verdo, waits for human decision, verifies fingerprint",
+  "type": "module",
+  "scripts": {
+    "start": "tsx run.ts"
+  },
+  "dependencies": {
+    "verdo-mcp": "^2.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}

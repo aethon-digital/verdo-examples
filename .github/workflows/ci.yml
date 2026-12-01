@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        example: [approval-loop, client-sign-off]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: examples/${{ matrix.example }}
+        run: npm install
+      - name: Typecheck
+        working-directory: examples/${{ matrix.example }}
+        run: npx tsc --noEmit --esModuleInterop --module nodenext --moduleResolution nodenext --target es2022 run.ts

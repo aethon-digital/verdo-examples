@@ -1,0 +1,17 @@
+{
+  "name": "settle-client-sign-off-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent requests external client sign-off via Settle Teams email link",
+  "type": "module",
+  "scripts": {
+    "start": "tsx run.ts"
+  },
+  "dependencies": {
+    "settle-mcp": "^2.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}
