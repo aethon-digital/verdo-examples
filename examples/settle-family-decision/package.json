@@ -1,0 +1,21 @@
+{
+  "name": "settle-family-decision-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An agent asks the family to vote on Settle, hears back when the vote closes, and asks its user before booking anything",
+  "type": "module",
+  "scripts": {
+    "start": "tsx run.ts",
+    "demo": "tsx run-local.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}
