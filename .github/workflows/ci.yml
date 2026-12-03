@@ -23,3 +23,17 @@ jobs:
       - name: Typecheck
         working-directory: examples/${{ matrix.example }}
         run: npx tsc --noEmit --esModuleInterop --module nodenext --moduleResolution nodenext --target es2022 run.ts
+
+  agent-exception-approval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/agent-exception-approval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test

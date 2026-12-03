@@ -48,6 +48,7 @@ Total time: under 60 seconds.
 |---|---|---|
 | [approval-loop](./examples/approval-loop/) | Agent requests exception approval, waits for human decision, verifies fingerprint, proceeds | `verdo-mcp` |
 | [client-sign-off](./examples/client-sign-off/) | Agent requests external stakeholder sign-off via email link, polls for result | `settle-mcp` |
+| [agent-exception-approval](./examples/agent-exception-approval/) | A person approves an option; the agent claims, carries out and reports exactly the approved action (signed webhooks, `lifecycle_seq`, sweep) | REST API |
 
 ## Templates
 
