@@ -1,34 +1,56 @@
-# Exception Approval Loop
+# Approval loop
 
-An AI agent requests human approval before deploying to production. Verdo routes the decision, the human responds, and the agent proceeds with a verified answer.
+An agent asks a person before it deploys, waits, and goes ahead only on a yes to exactly what
+it asked.
 
-## What this example does
+## What it does
 
-1. Creates a decision: "Deploy v2.4.1 to production?"
-2. Verdo routes it to the approver configured in your workspace routing rules
-3. The approver sees it in Slack, email, or Teams and approves/rejects
-4. The script detects the result, verifies the request fingerprint, and proceeds
+1. Creates a decision, "Deploy v2.4.1 to production?", tagged `exception` and `deployment`.
+2. A person decides in Verdo.
+3. The agent checks the decision every five seconds until it closes.
+4. It deploys only if the approve option won **and** the request fingerprint still matches the
+   one it got at creation. Anything else (declined, rejected, cancelled, expired, edited) stops
+   it, with a non-zero exit code.
 
-## Key safety features demonstrated
-
-- **Idempotency**: Re-running the script with the same key returns the existing decision (no duplicates)
-- **Request fingerprint**: The agent verifies the approval matches the exact request it made (no TOCTOU)
-- **Timeout handling**: The script handles expiry and escalation gracefully
-
-## Run it
+## Run it offline (no key)
 
 ```bash
 npm install
-export VERDO_API_KEY=vdok_your_key_here
-npx tsx run.ts
+npm run demo     # a local stand-in for Verdo
+npm test         # the rules above, as tests
 ```
 
-## Configure routing
+## Run it against Verdo
 
-In your Verdo dashboard ([verdo.ink/dashboard/settings](https://verdo.ink/dashboard/settings)), set up a routing rule:
+Create a **full-access** API key at
+[verdo.ink/dashboard/settings](https://verdo.ink/dashboard/settings), then:
 
-- **Tag match**: `deployment`
-- **Route to**: Your Slack channel, a specific person, or an email address
-- **Escalation**: If no response in 15 minutes, escalate to the team lead
+```bash
+export VERDO_API_KEY=vdok_your_key_here
+npm start
+```
 
-Without routing rules, the decision appears on your dashboard for manual resolution.
+Open the link it prints, choose an option and make the call.
+
+Each version is its own request. Running the script again for the same version returns the same
+decision, even after it closed. For a new one, set `DEPLOY_VERSION=v2.4.2`.
+
+## Who gets told
+
+- **With a routing rule:** add one in Settings with the tag `deployment` and an approver. Verdo
+  emails that person.
+- **With a Slack channel:** set `SLACK_CHANNEL_ID` and Verdo posts the decision there. Verdo's
+  Slack app must be able to post in that channel.
+- **With neither:** nobody is notified. Send the approver the link yourself.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `src/verdo.ts` | Creates a decision and reads it back |
+| `src/loop.ts` | Waits, then checks the outcome and the fingerprint |
+| `src/report.ts` | What each ending means, and the exit code |
+| `mock/verdo-mock.ts` | A local stand-in for Verdo, for the demo and tests |
+
+To carry out an approved action once and record what changed, with signed webhooks instead of
+polling, see [agent-exception-approval](../agent-exception-approval/).

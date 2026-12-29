@@ -1,18 +1,21 @@
 {
   "name": "verdo-approval-loop-example",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Agent requests exception approval via Verdo, waits for human decision, verifies fingerprint",
+  "description": "An agent asks a person before it deploys, waits, and acts only on a yes to exactly what it asked",
   "type": "module",
   "scripts": {
-    "start": "tsx run.ts"
-  },
-  "dependencies": {
-    "verdo-mcp": "^2.0.0"
+    "start": "tsx run.ts",
+    "demo": "tsx run-local.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "tsx": "^4.0.0",
-    "typescript": "^5.0.0"
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18.17"
   }
 }
