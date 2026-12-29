@@ -10,8 +10,8 @@ Get a human decision in your AI workflow in 5 minutes.
 
 ### Prerequisites
 
-- Node.js 18+
-- A Verdo API key ([get one here](https://verdo.ink/dashboard/settings))
+- Node.js 18.17 or later
+- A full-access Verdo API key ([get one here](https://verdo.ink/dashboard/settings))
 
 ### 1. Clone and install
 
@@ -21,48 +21,45 @@ cd verdo-examples/examples/approval-loop
 npm install
 ```
 
-### 2. Set your API key
+### 2. Choose the approver
+
+In [Settings](https://verdo.ink/dashboard/settings), under Decision routing, add a rule with the tag
+`deployment` and yourself as the approver. Without one, the agent never deploys.
+
+### 3. Set your API key
 
 ```bash
 export VERDO_API_KEY=vdok_your_key_here
 ```
 
-### 3. Run
+### 4. Run
 
 ```bash
-npx tsx run.ts
+npm start
 ```
 
 ### What happens
 
 1. The script creates a decision: "Deploy v2.4.1 to production?"
-2. Verdo routes it to you in Slack (or email, based on your routing rules)
-3. You approve or reject
-4. The script detects the result, verifies the request fingerprint, and prints the outcome
+2. Verdo emails you, and the script prints the decision's link. Open it, choose an option and click **Decide**
+3. The script sees the result, checks who approved it and the request fingerprint, and prints whether it would deploy
 
-Total time: under 60 seconds.
+No key yet? `npm run demo` runs the same loop offline.
 
 ## Examples
 
-| Example | What it does | Package |
+| Example | What it does | Uses |
 |---|---|---|
-| [approval-loop](./examples/approval-loop/) | Agent requests exception approval, waits for human decision, verifies fingerprint, proceeds | `verdo-mcp` |
-| [client-sign-off](./examples/client-sign-off/) | Agent requests external stakeholder sign-off via email link, polls for result | `settle-mcp` |
+| [approval-loop](./examples/approval-loop/) | An agent asks before it deploys, waits, and acts only on the approver's yes to exactly what it asked | REST API |
 | [agent-exception-approval](./examples/agent-exception-approval/) | A person approves an option; the agent claims, carries out and reports exactly the approved action (signed webhooks, `lifecycle_seq`, sweep) | REST API |
 
 ## Templates
 
 ### Exception Approval for Automation
 
-Your CI pipeline, deployment script, or data workflow hits a gate that needs human judgment. Verdo routes the decision to the authorized approver, records their answer, and your workflow resumes.
+Your CI pipeline, deployment script, or data workflow hits a gate that needs human judgment. A routing rule sends the decision to the right approver, Verdo records their answer, and your workflow resumes.
 
 See [`examples/approval-loop/`](./examples/approval-loop/) for the complete implementation.
-
-### Client Sign-Off for Agencies
-
-Your project management tool generates a deliverable. Settle sends the client a private link. They approve or reject in their browser. No account, no install. The result flows back to your workflow.
-
-See [`examples/client-sign-off/`](./examples/client-sign-off/) for the complete implementation.
 
 ## How it works
 
@@ -73,24 +70,23 @@ Agent proposes action
 Verdo creates decision (with idempotency key + fingerprint)
        |
        v
-Routing engine sends to the right human (Slack, email, Teams)
+A routing rule notifies the approver (email, Slack)
        |
        v
-Human approves / rejects (in Slack, browser, or email link)
+A person approves or rejects (in Slack or the browser)
        |
        v
-Webhook fires (or agent polls check_decision)
+Webhook fires (or the agent checks the decision)
        |
        v
-Agent verifies fingerprint matches -> proceeds (or handles rejection)
+Agent checks the fingerprint -> proceeds (or handles rejection)
 ```
 
 ## Links
 
 - [verdo.ink/agents](https://verdo.ink/agents) — The human decision layer for AI workflows
-- [settle.ink/agents](https://settle.ink/agents) — External approvals without the email chase
+- [API reference](https://verdo.ink/docs/api)
 - [npm: verdo-mcp](https://www.npmjs.com/package/verdo-mcp) — Verdo MCP client
-- [npm: settle-mcp](https://www.npmjs.com/package/settle-mcp) — Settle MCP client
 
 ## Works with
 
