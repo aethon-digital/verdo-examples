@@ -21,7 +21,7 @@ async function after(act: (id: string) => void) {
 
 describe("approval loop", () => {
   it("approved: the only result that deploys", async () => {
-    const r = await after((id) => mock.finish(id, "decided", APPROVE));
+    const r = await after((id) => mock.approve(id, APPROVE));
     assert.equal(r.kind, "approved");
     assert.equal(report(r).exitCode, 0);
   });
@@ -40,21 +40,50 @@ describe("approval loop", () => {
       assert.equal(report(r).exitCode, 1);
     });
 
+  it("a vote is not an approval", async () => {
+    const r = await after((id) => mock.finish(id, "decided", APPROVE));
+    assert.equal(r.kind, "vote_only");
+    assert.equal(report(r).exitCode, 1);
+  });
+
+  it("the approver choosing the other option is not approval", async () => {
+    assert.equal((await after((id) => mock.approve(id, HOLD))).kind, "declined");
+  });
+
+  it("the later review verdict is not the chosen option", async () => {
+    const real = verdoClient({ apiKey: "k", baseUrl: mock.url });
+    const reviewed = { status: "decided", outcome: "success", outcome_option_label: null, authorization: { level: "approval", valid_until: "2999-01-01T00:00:00Z" } } as const;
+    const client: VerdoClient = { ...real, getDecision: async (id) => ({ ...(await real.getDecision(id)), ...reviewed }) };
+    assert.equal((await run({ client })).kind, "declined");
+  });
+
+  it("an approval that has run out no longer counts", async () => {
+    const r = await after((id) => mock.approve(id, APPROVE, -1));
+    assert.equal(r.kind, "approval_expired");
+    assert.equal(report(r).exitCode, 1);
+  });
+
+  it("no authorization in the answer: refuses", async () => {
+    const real = verdoClient({ apiKey: "k", baseUrl: mock.url });
+    const client: VerdoClient = { ...real, getDecision: async (id) => ({ ...(await real.getDecision(id)), status: "decided", outcome_option_label: APPROVE, authorization: undefined }) };
+    assert.equal((await run({ client })).kind, "vote_only");
+  });
+
   it("refuses an approval of an edited request", async () => {
-    const r = await after((id) => (mock.edit(id, "Deploy v1 and drop the database?"), mock.finish(id, "decided", APPROVE)));
+    const r = await after((id) => (mock.edit(id, "Deploy v1 and drop the database?"), mock.approve(id, APPROVE)));
     assert.equal(r.kind, "changed");
     assert.equal(report(r).exitCode, 1);
   });
 
   it("refuses an approval read back without a fingerprint", async () => {
     const real = verdoClient({ apiKey: "k", baseUrl: mock.url });
-    const client: VerdoClient = { ...real, getDecision: async (id) => ({ ...(await real.getDecision(id)), status: "decided", outcome: APPROVE, request_fingerprint: null }) };
+    const client: VerdoClient = { ...real, getDecision: async (id) => ({ ...(await real.getDecision(id)), status: "decided", outcome_option_label: APPROVE, authorization: { level: "approval", valid_until: "2999-01-01T00:00:00Z" }, request_fingerprint: null }) };
     assert.equal((await run({ client })).kind, "changed");
   });
 
   it("stops waiting while it is still open, and a second run resumes the same decision", async () => {
     assert.equal((await run({ timeoutMs: 30 })).kind, "timeout");
-    const r = await after((id) => mock.finish(id, "decided", APPROVE));
+    const r = await after((id) => mock.approve(id, APPROVE));
     assert.equal(r.kind, "approved");
     assert.equal(mock.decisions.size, 1);
   });

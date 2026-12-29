@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 // A local stand-in for the two Verdo endpoints this example calls, with the hosted API's paths,
 // field names and answers. Any other path or method is refused, as Verdo refuses it. It is not Verdo.
 
-interface Dec { id: string; title: string; options: string[]; status: string; outcome: string | null; fingerprint: string; rationale: string | null }
+interface Dec { id: string; title: string; options: string[]; status: string; chosen: string | null; fingerprint: string; rationale: string | null; level: string; validUntil: string | null }
 
 export async function startMockVerdo(apiKey: string) {
   const decisions = new Map<string, Dec>();
@@ -27,14 +27,14 @@ export async function startMockVerdo(apiKey: string) {
         const request = print(b.title, options);
         const prior = b.idempotency_key ? byKey.get(b.idempotency_key) : undefined;
         if (prior && prior.request !== request) return json(409, { error: "idempotency_key_reused" });
-        const d: Dec = prior ? decisions.get(prior.id)! : { id: randomUUID(), title: b.title, options, status: "active", outcome: null, fingerprint: request, rationale: null };
+        const d: Dec = prior ? decisions.get(prior.id)! : { id: randomUUID(), title: b.title, options, status: "active", chosen: null, fingerprint: request, rationale: null, level: "none", validUntil: null };
         decisions.set(d.id, d);
         if (b.idempotency_key && !prior) byKey.set(b.idempotency_key, { id: d.id, request });
         return json(prior ? 200 : 201, { id: d.id, url: `${base}/dashboard/d/${d.id}`, request_fingerprint: d.fingerprint, created: !prior, replayed: Boolean(prior) });
       }
       const d = req.method === "GET" ? decisions.get(path.match(/^\/api\/zapier\/decisions\/([^/]+)$/)?.[1] ?? "") : undefined;
       if (!d) return json(404, { error: "not found" });
-      json(200, { decision: { id: d.id, decision_id: d.id, title: d.title, status: d.status, outcome: d.outcome, request_fingerprint: d.fingerprint, notification_status: "pending", rationale: d.rationale, url: `${base}/dashboard/d/${d.id}` } });
+      json(200, { decision: { id: d.id, decision_id: d.id, title: d.title, status: d.status, outcome: null, outcome_option_label: d.chosen, request_fingerprint: d.fingerprint, notification_status: "pending", authorization: { level: d.level, valid_until: d.validUntil }, rationale: d.rationale, url: `${base}/dashboard/d/${d.id}` } });
     });
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -42,9 +42,13 @@ export async function startMockVerdo(apiKey: string) {
   return {
     url: base,
     decisions,
-    /** A person decides (or rejects, cancels...) in Verdo. */
-    finish(id: string, status: string, outcome: string | null = null, rationale: string | null = null) {
-      Object.assign(decisions.get(id)!, { status, outcome, rationale });
+    /** The decision ends some way that isn't an approver's approval: a vote, a rejection, a deadline... */
+    finish(id: string, status: string, chosen: string | null = null, rationale: string | null = null) {
+      Object.assign(decisions.get(id)!, { status, chosen, rationale, level: status === "decided" ? "preference" : "none", validUntil: null });
+    },
+    /** The approver makes the call on an option. */
+    approve(id: string, chosen: string, validForMs = 72 * 3_600_000) {
+      Object.assign(decisions.get(id)!, { status: "decided", chosen, level: "approval", validUntil: new Date(Date.now() + validForMs).toISOString() });
     },
     /** Someone edits the decision: its fingerprint changes. */
     edit(id: string, title: string) {

@@ -1,14 +1,17 @@
 import type { DecisionState, VerdoClient } from "./verdo.js";
 
 // The approval loop. It never treats "decided" as "approved": a decision can be decided for the
-// other option. It says approved only when the approve option won AND the request fingerprint is
-// still the one it got at creation, so nobody edited what was being approved.
+// other option, or by a vote. It says approved only when all of these hold:
+//   - the approve option won,
+//   - the request fingerprint is still the one from creation, so nobody edited the request,
+//   - Verdo records an approval by someone with the authority to give it, not just votes,
+//   - that approval hasn't run out.
 
 export const APPROVE = "Approve: deploy now";
 export const HOLD = "Hold: do not deploy";
 
 export type LoopResult =
-  | { kind: "approved" | "declined" | "rejected" | "cancelled" | "expired" | "changed" | "closed_otherwise"; decision: DecisionState }
+  | { kind: "approved" | "declined" | "rejected" | "cancelled" | "expired" | "changed" | "vote_only" | "approval_expired" | "closed_otherwise"; decision: DecisionState }
   | { kind: "timeout"; decision: DecisionState | null }; // the agent stopped waiting; still open
 
 const OPEN = new Set(["draft", "active"]);
@@ -53,7 +56,10 @@ export async function runApprovalLoop(deps: {
   switch (state.status) {
     case "decided":
       if (state.request_fingerprint !== fingerprint) return { kind: "changed", decision: state };
-      return { kind: state.outcome === APPROVE ? "approved" : "declined", decision: state };
+      if (state.outcome_option_label !== APPROVE) return { kind: "declined", decision: state };
+      if (state.authorization?.level !== "approval") return { kind: "vote_only", decision: state };
+      if (!state.authorization.valid_until || Date.parse(state.authorization.valid_until) <= Date.now()) return { kind: "approval_expired", decision: state };
+      return { kind: "approved", decision: state };
     case "rejected":
       return { kind: "rejected", decision: state };
     case "cancelled":

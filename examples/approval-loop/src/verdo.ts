@@ -28,10 +28,18 @@ export interface DecisionState {
   title: string;
   /** draft | active | decided | implemented | stalled | superseded | reversed | cancelled | rejected */
   status: string;
-  /** The winning option's label, once decided. */
-  outcome: string | null;
+  /**
+   * The chosen option, once decided. Not `outcome`: that is the later review of how the decision
+   * turned out (success, partial or failed), and it is null until someone records it.
+   */
+  outcome_option_label: string | null;
   request_fingerprint: string | null;
   notification_status: string;
+  /**
+   * What the outcome authorizes. `approval`: the decision's owner or approver approved this
+   * version. `preference`: people voted, which is not permission to act.
+   */
+  authorization?: { level: "none" | "preference" | "recorded_outcome" | "approval"; valid_until: string | null };
   rationale: string | null;
   url: string;
 }

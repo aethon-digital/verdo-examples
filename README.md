@@ -21,13 +21,18 @@ cd verdo-examples/examples/approval-loop
 npm install
 ```
 
-### 2. Set your API key
+### 2. Choose the approver
+
+In [Settings](https://verdo.ink/dashboard/settings), under Decision routing, add a rule with the tag
+`deployment` and yourself as the approver. Without one, the agent never deploys.
+
+### 3. Set your API key
 
 ```bash
 export VERDO_API_KEY=vdok_your_key_here
 ```
 
-### 3. Run
+### 4. Run
 
 ```bash
 npm start
@@ -36,20 +41,16 @@ npm start
 ### What happens
 
 1. The script creates a decision: "Deploy v2.4.1 to production?"
-2. It prints the decision's link. Open it, click "Open voter page" and vote. Then go back and
-   click "Settle decision". Settling before anyone votes closes it with no winner
-3. The script sees the result, checks the request fingerprint, and prints whether it would deploy
+2. Verdo emails you, and the script prints the decision's link. Open it, choose an option and click **Decide**
+3. The script sees the result, checks who approved it and the request fingerprint, and prints whether it would deploy
 
 No key yet? `npm run demo` runs the same loop offline.
-
-To have Verdo notify an approver, add a routing rule for the tag `deployment` in Settings.
-Without a rule or a Slack channel, nobody is messaged: send them the link.
 
 ## Examples
 
 | Example | What it does | Uses |
 |---|---|---|
-| [approval-loop](./examples/approval-loop/) | An agent asks before it deploys, waits, and acts only on a yes to exactly what it asked | REST API |
+| [approval-loop](./examples/approval-loop/) | An agent asks before it deploys, waits, and acts only on the approver's yes to exactly what it asked | REST API |
 | [agent-exception-approval](./examples/agent-exception-approval/) | A person approves an option; the agent claims, carries out and reports exactly the approved action (signed webhooks, `lifecycle_seq`, sweep) | REST API |
 
 ## Templates

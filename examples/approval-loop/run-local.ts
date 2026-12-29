@@ -6,8 +6,8 @@ import { verdoClient } from "./src/verdo.js";
 
 const mock = await startMockVerdo("vdok_local");
 setTimeout(() => {
-  console.log("(a person approves)");
-  mock.finish([...mock.decisions.keys()][0]!, "decided", APPROVE);
+  console.log("(the approver approves)");
+  mock.approve([...mock.decisions.keys()][0]!, APPROVE);
 }, 1_000);
 const result = await runApprovalLoop({
   client: verdoClient({ apiKey: "vdok_local", baseUrl: mock.url }),
