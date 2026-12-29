@@ -30,7 +30,8 @@ export VERDO_API_KEY=vdok_your_key_here
 npm start
 ```
 
-Open the link it prints, choose an option and make the call.
+Open the link it prints, click "Open voter page" and vote. Then go back and click "Settle
+decision". Settling before anyone votes closes it with no winner.
 
 Each version is its own request. Running the script again for the same version returns the same
 decision, even after it closed. For a new one, set `DEPLOY_VERSION=v2.4.2`.
@@ -42,6 +43,9 @@ decision, even after it closed. For a new one, set `DEPLOY_VERSION=v2.4.2`.
 - **With a Slack channel:** set `SLACK_CHANNEL_ID` and Verdo posts the decision there. Verdo's
   Slack app must be able to post in that channel.
 - **With neither:** nobody is notified. Send the approver the link yourself.
+
+Before using this for real, add a routing rule with an approver. Without one, the majority vote
+decides and anyone with the voter link can vote.
 
 ## Files
 

@@ -36,7 +36,8 @@ npm start
 ### What happens
 
 1. The script creates a decision: "Deploy v2.4.1 to production?"
-2. It prints the decision's link. Open it, choose an option and make the call
+2. It prints the decision's link. Open it, click "Open voter page" and vote. Then go back and
+   click "Settle decision". Settling before anyone votes closes it with no winner
 3. The script sees the result, checks the request fingerprint, and prints whether it would deploy
 
 No key yet? `npm run demo` runs the same loop offline.
